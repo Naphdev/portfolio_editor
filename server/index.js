@@ -2,10 +2,13 @@ import 'dotenv/config'
 import express from 'express'
 import mongoose from 'mongoose'
 import crypto from 'node:crypto'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
 const app = express()
+const distDirectory = fileURLToPath(new URL('../dist/', import.meta.url))
 const port = Number(process.env.PORT || process.env.API_PORT || 3001)
 const uri = process.env.MONGODB_URI?.trim()
 const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
@@ -90,12 +93,16 @@ const storeInlineMedia = async (content) => {
   }
   return {
     ...content,
+    settings: { ...content.settings, heroImagePath: await store(content.settings.heroImagePath, 'hero-image') },
     portfolio: await Promise.all(content.portfolio.map(async (item) => ({ ...item, coverImagePath: await store(item.coverImagePath, item.id) }))),
     reviews: await Promise.all(content.reviews.map(async (item) => ({ ...item, imagePath: await store(item.imagePath, item.id) }))),
   }
 }
 
-app.get('/api/health', (_request, response) => response.json({ ok: true, database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', videoStorage: isR2Configured ? 'r2' : 'gridfs' }))
+app.get('/api/health', (_request, response) => {
+  const databaseConnected = mongoose.connection.readyState === 1
+  response.status(databaseConnected ? 200 : 503).json({ ok: databaseConnected, database: databaseConnected ? 'connected' : 'disconnected', videoStorage: isR2Configured ? 'r2' : 'gridfs' })
+})
 
 app.post('/api/auth/login', (request, response) => {
   const email = String(request.body?.email ?? '').trim().toLowerCase()
@@ -280,6 +287,18 @@ app.route('/api/videos/:id').head(async (request, response) => {
     if (!response.headersSent) response.sendStatus(404)
     else if (!response.destroyed) response.destroy(error instanceof Error ? error : undefined)
   }
+})
+
+// Serve the Vite build from the same origin as the API in production.
+app.use(express.static(distDirectory, { index: false }))
+app.use((request, response, next) => {
+  if ((request.method !== 'GET' && request.method !== 'HEAD') || request.path === '/api' || request.path.startsWith('/api/')) {
+    next()
+    return
+  }
+  response.sendFile(path.join(distDirectory, 'index.html'), (error) => {
+    if (error) next(error)
+  })
 })
 
 if (!uri) {

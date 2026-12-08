@@ -70,6 +70,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .topbar { position: sticky; top: 14px; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; padding: 10px 18px; border: 1px solid var(--pink); border-radius: 28px; background: rgb(255 253 248 / 95%); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
 .brand { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--wine); }
 .brand-mark { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid var(--pink); border-radius: 50%; background: var(--pink-soft); font-size: 22px; }
+.brand-mark.has-image { overflow: hidden; padding: 0; background: var(--surface); }
+.brand-mark.has-image img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .brand strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-size: 19px; font-style: italic; }
 .brand small { display: block; color: #886a72; font-size: 9px; letter-spacing: .13em; }
 .top-nav { display: flex; flex: 1; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
@@ -125,6 +127,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .hero-notice { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1px solid var(--pink); border-radius: 30px; background: #fff; color: var(--wine); font-size: 13px; font-weight: 600; box-shadow: 0 5px 14px rgb(95 35 59 / 7%); }
 .hero-notice i { width: 8px; height: 8px; border-radius: 50%; background: #6e9e55; }
 .hero-avatar { display: grid; width: 108px; height: 108px; place-items: center; margin-top: 22px; border: 5px solid #f4dce4; border-radius: 50%; background: linear-gradient(145deg, #f9e9ed, #dbeaf3); box-shadow: 0 8px 20px rgb(135 8 63 / 13%); font-size: 57px; }
+.hero-avatar.has-image { overflow: hidden; padding: 0; background: #fff; }
+.hero-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .hero-kicker { margin: 19px 0 0; color: #876d73; font-size: 13px; font-weight: 700; letter-spacing: .18em; }
 .hero-content h1 { margin: 3px 0 0; color: var(--wine); font-family: 'DM Serif Display', Georgia, serif; font-size: clamp(42px, 7vw, 78px); font-style: italic; font-weight: 400; letter-spacing: -.045em; line-height: 1.15; }
 .hero-description { margin: 10px 0 21px; color: #593c45; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.9; }
@@ -210,7 +214,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .contact-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .contact-channel-card { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 320px; padding: 30px; border: 1px solid var(--pink); border-radius: 27px; background: var(--cream); box-shadow: var(--shadow); text-align: center; }
 .contact-corner-icon { position: absolute; top: 17px; right: 19px; width: 19px; height: 19px; color: var(--pink); }
-.channel-icon { display: grid; width: 65px; height: 65px; place-items: center; margin-bottom: 15px; border: 5px solid #d9f1df; border-radius: 21px; background: #06c755; color: white; font-size: 13px; font-weight: 800; }.tiktok-icon { border-color: #f0dbe4; border-radius: 21px; background: #251b20; font-size: 36px; }
+.channel-icon { display: grid; width: 65px; height: 65px; place-items: center; margin-bottom: 15px; border: 5px solid #d9f1df; border-radius: 21px; background: #06c755; color: white; }.channel-icon svg { display: block; width: 34px; height: 34px; flex: none; }.tiktok-icon { border-color: #f0dbe4; border-radius: 21px; background: #111; color: #fff; }.tiktok-icon svg { width: 32px; height: 32px; }
 .contact-channel-card .eyebrow { padding: 4px 10px; font-size: 9px; }.contact-channel-card h2 { margin: 11px 0 4px; color: #512d3a; font-size: 21px; }.contact-channel-card > p { min-height: 42px; margin: 2px 0 13px; color: #806970; font-size: 13px; }
 .copy-id-row { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; margin-top: auto; padding: 9px 12px; border: 1px solid var(--pink); border-radius: 24px; color: var(--wine); }.copy-id-row strong { font-size: 15px; }.copy-id-row .copy-summary { width: auto; min-height: 34px; padding: 5px 12px; border: 1px solid #e4c3ce; background: #fff; font-size: 11px; }
 .channel-cta { width: 100%; margin-top: 12px; }.tiktok-channel .channel-cta { color: var(--wine); }

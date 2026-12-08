@@ -42,6 +42,7 @@ export type SiteSettings = {
   heroKicker: string
   heroTitle: string
   heroDescription: string
+  heroImagePath?: string
   lineId: string
   lineUrl: string
   tiktokUrl: string
@@ -73,6 +74,7 @@ export const createInitialSiteContent = (): SiteContent => ({
     heroKicker: 'COQUETTE VIDEO EDITING STUDIO',
     heroTitle: '@kittenwearglasses',
     heroDescription: 'ร้านตัดต่อวิดีโอน่ารัก คุมโทนสไตล์ coquette พร้อมช่วยเล่าเรื่องของคุณให้น่าดู',
+    heroImagePath: '',
     lineId: '@882xaxoy',
     lineUrl: 'https://line.me/R/ti/p/@882xaxoy',
     tiktokUrl: 'https://www.tiktok.com/@kittenwearglasses',
