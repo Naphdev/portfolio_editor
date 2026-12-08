@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { formatPrice } from './data/services'
 import { calculateEstimate, createClip, formatBaht, type OrderClip } from './data/estimate'
 import { useSiteContent, SiteContentProvider } from './context/SiteContentContext'
 import type { ManagedPortfolioItem } from './data/siteContent'
 import { getPortfolioCoverUrl } from './lib/contentRepository'
-import { ArrowLeft, ArrowRight, BadgeCheck, Calculator, Check, ChevronDown, CircleHelp, Clock3, Copy, Eye, Heart, House, Menu, MessageCircle, Music2, Pause, Play, Scissors, Sparkles, Speaker, Star, Video, VolumeX, X, Image, Clapperboard, Upload, FileText, CalendarDays, CircleCheck, ListFilter, Tag, GalleryVerticalEnd, RectangleHorizontal, Trash, ArrowUpRight, Palette, Film, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Calculator, Check, ChevronDown, CircleHelp, Clock3, Copy, Eye, Heart, House, MessageCircle, Music2, Pause, Play, Scissors, Sparkles, Speaker, Star, Video, VolumeX, X, Image, Clapperboard, Upload, FileText, CalendarDays, CircleCheck, ListFilter, Tag, GalleryVerticalEnd, RectangleHorizontal, Trash, ArrowUpRight, Palette, Film, Plus, MoreHorizontal } from 'lucide-react'
 import AdminPage, { AdminCallbackPage, AdminLoginPage, AdminStatus } from './admin/AdminPage'
 
 const pages = [
@@ -24,6 +24,10 @@ const secondaryPages = [
   { path: '/promotions', label: 'โปรโมชั่น', title: 'โปรโมชั่นพิเศษ' },
   { path: '/faq', label: 'คำถามที่พบบ่อย', title: 'คำถามที่พบบ่อย' },
 ]
+
+const desktopNavPages = pages.filter(({ path }) => ['/', '/portfolio', '/services', '/contact'].includes(path))
+const mobileNavPages = pages.filter(({ path }) => ['/', '/portfolio', '/services', '/calculator'].includes(path))
+const moreNavPages = pages.filter(({ path }) => ['/contact', '/faq', '/promotions', '/reviews'].includes(path))
 
 function PagePlaceholder() {
   const { pathname } = useLocation()
@@ -228,31 +232,30 @@ function MusicPlayer() {
 
 function SiteAppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [queueExpanded, setQueueExpanded] = useState(false)
   const location = useLocation()
+  useEffect(() => { setMenuOpen(false); setQueueExpanded(false) }, [location.pathname])
   const { content, isPreview, isLoading, error } = useSiteContent()
   if (isLoading) return <main className="admin-loading"><span className="spin"><Sparkles/></span> กำลังโหลดเนื้อหาเว็บไซต์...</main>
   if (!content) return <main className="admin-login-page"><section className="admin-login-card"><span className="eyebrow">DATABASE CONTENT</span><h1>ยังโหลดข้อมูลเว็บไซต์ไม่ได้</h1><p>{error || 'ยังไม่มีเนื้อหาที่เผยแพร่ในฐานข้อมูล กรุณาตรวจสอบ API และข้อมูลใน MongoDB'}</p><a className="button button-outline" href="/">ลองโหลดอีกครั้ง</a></section></main>
-  return <SiteContentView content={content} isPreview={isPreview} error={error} location={location} menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>
+  return <SiteContentView content={content} isPreview={isPreview} error={error} location={location} menuOpen={menuOpen} setMenuOpen={setMenuOpen} queueExpanded={queueExpanded} setQueueExpanded={setQueueExpanded}/>
 }
 
-function SiteContentView({ content, isPreview, error, location, menuOpen, setMenuOpen }: { content: NonNullable<ReturnType<typeof useSiteContent>['content']>; isPreview: boolean; error: string; location: ReturnType<typeof useLocation>; menuOpen: boolean; setMenuOpen: (open: boolean) => void }) {
+function SiteContentView({ content, isPreview, error, location, menuOpen, setMenuOpen, queueExpanded, setQueueExpanded }: { content: NonNullable<ReturnType<typeof useSiteContent>['content']>; isPreview: boolean; error: string; location: ReturnType<typeof useLocation>; menuOpen: boolean; setMenuOpen: (open: boolean) => void; queueExpanded: boolean; setQueueExpanded: (open: boolean) => void }) {
   if (isPreview && error) return <main className="admin-login-page"><section className="admin-login-card"><AdminStatus>{error}</AdminStatus><Link className="button button-primary" to="/admin/login">เข้าสู่ระบบเจ้าของ</Link></section></main>
   if (location.pathname.startsWith('/admin')) return <Routes><Route path="/admin/login" element={<AdminLoginPage/>}/><Route path="/admin/callback" element={<AdminCallbackPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<Navigate to="/admin" replace/>}/></Routes>
   return (
-    <div className="site-shell">
+    <div className="site-shell" data-color-theme={content.settings.colorTheme ?? 'rose'}>
       {isPreview && <div className="draft-preview-banner"><span><Eye/> PREVIEW · ลูกค้าจะยังไม่เห็นฉบับร่างนี้</span><Link to="/admin"><ArrowLeft/> กลับไปแก้ไข</Link></div>}
       {error && !isPreview && <div className="content-load-notice">ยังเชื่อมต่อฐานข้อมูลไม่ได้ กำลังแสดงเนื้อหาเริ่มต้น · {error}</div>}
       <header className="topbar">
         <Link className="brand" to="/" aria-label={`${content.settings.brandName} หน้าแรก`}><span className="brand-mark"><span>k</span><i><Sparkles/></i></span><span><strong>{content.settings.brandName}</strong><small>{content.settings.tagline}</small></span></Link>
-        <Link className="announcement" to="/calculator"><span><Sparkles/> ใหม่! ลองคำนวณเรทราคาตัดต่อและส่งบรีฟได้ทันที</span><b>ลองคำนวณราคา <ArrowRight/></b></Link>
-        <button className="menu-toggle" title={menuOpen ? 'ปิดเมนู' : 'เปิดเมนู'} onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-nav"><Menu/> <span>เมนู</span></button>
-        <a className="button button-primary top-contact" href={content.settings.lineUrl}><MessageCircle/> <span>ติดต่อ LINE</span></a>
-        <a className="lock-link" href={content.settings.lineUrl} aria-label="ติดต่อร้าน" title="ติดต่อร้าน"><MessageCircle/></a>
+        <nav className="top-nav" aria-label="เมนูหลัก">{desktopNavPages.map(({ path, label, Icon: NavIcon }) => <Link key={path} to={path} className={location.pathname === path ? 'active' : ''} onClick={() => setMenuOpen(false)}><NavIcon/><span>{label}</span></Link>)}<div className="top-nav-more"><button type="button" className={menuOpen || moreNavPages.some(({ path }) => location.pathname === path) ? 'active' : ''} aria-expanded={menuOpen} aria-controls="desktop-more-menu" onClick={() => setMenuOpen(!menuOpen)}><MoreHorizontal/><span>เพิ่มเติม</span><ChevronDown/></button>{menuOpen && <div className="nav-dropdown" id="desktop-more-menu">{moreNavPages.map(({ path, label, Icon: NavIcon }) => <Link key={path} to={path} className={location.pathname === path ? 'active' : ''} onClick={() => setMenuOpen(false)}><NavIcon/><span>{label}</span></Link>)}</div>}</div></nav>
+        <Link className="button button-primary top-contact" to="/calculator"><Calculator/> <span>คำนวณราคา</span></Link>
       </header>
-      <div className={`queue-status queue-${content.settings.queueStatus}`}><span className="status-dot" /> สถานะคิว: {content.settings.queueStatus === 'open' ? 'เปิดรับงาน' : content.settings.queueStatus === 'limited' ? 'รับงานจำนวนจำกัด' : 'ปิดรับงาน'} <span className="status-separator">·</span> {content.settings.queueMessage} <Link to="/calculator">ส่งบรีฟได้เลย <ArrowRight/></Link></div>
-      <nav id="main-nav" className={`side-nav${menuOpen ? ' is-open' : ''}`} aria-label="เมนูหลัก">
-        {pages.map(({ Icon: NavIcon, ...page }) => <Link key={page.path} to={page.path} className={location.pathname === page.path ? 'active' : ''} aria-label={page.label} title={page.label} onClick={() => setMenuOpen(false)}><span aria-hidden="true"><NavIcon/></span><small>{page.label}</small></Link>)}
-      </nav>
+      <div className={`queue-status queue-${content.settings.queueStatus}${queueExpanded ? ' is-expanded' : ''}`}><span className="status-dot"/><strong className="queue-status-label">สถานะคิว: {content.settings.queueStatus === 'open' ? 'เปิดรับงาน' : content.settings.queueStatus === 'limited' ? 'รับงานจำนวนจำกัด' : 'ปิดรับงาน'}</strong><span className="status-separator">·</span><span className="queue-status-message">{content.settings.queueMessage}</span><Link className="queue-status-brief" to="/calculator">ส่งบรีฟได้เลย <ArrowRight/></Link><button className="queue-status-toggle" type="button" aria-label={queueExpanded ? 'ซ่อนข้อความสถานะคิว' : 'ดูข้อความสถานะคิว'} aria-expanded={queueExpanded} onClick={() => setQueueExpanded(!queueExpanded)}><ChevronDown/></button></div>
+      {menuOpen && <div className="mobile-more-panel" id="mobile-more-menu"><span className="mobile-more-heading">เพิ่มเติม</span>{moreNavPages.map(({ path, label, Icon: NavIcon }) => <Link key={path} to={path} className={location.pathname === path ? 'active' : ''} onClick={() => setMenuOpen(false)}><NavIcon/><span>{label}</span><ArrowRight/></Link>)}</div>}
+      <nav className="mobile-bottom-nav" aria-label="เมนูมือถือ">{mobileNavPages.map(({ path, label, Icon: NavIcon }) => <Link key={path} to={path} className={location.pathname === path ? 'active' : ''}><NavIcon/><span>{label === 'บริการและราคา' ? 'ราคา' : label}</span></Link>)}<button type="button" className={menuOpen || moreNavPages.some(({ path }) => location.pathname === path) ? 'active' : ''} aria-expanded={menuOpen} aria-controls="mobile-more-menu" onClick={() => setMenuOpen(!menuOpen)}><MoreHorizontal/><span>เพิ่มเติม</span></button></nav>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />

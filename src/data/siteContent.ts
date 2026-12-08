@@ -26,7 +26,17 @@ export type FAQItem = { id: string; question: string; answer: string; category: 
 export type PromotionItem = { id: string; title: string; description: string; discountText: string; validFrom: string; validUntil: string; conditions: string[]; ctaUrl: string; isPublished: boolean; sortOrder: number }
 export type ReviewItem = { id: string; customerName: string; quote: string; rating: number; imagePath?: string; isPublished: boolean; sortOrder: number }
 
+export const siteColorThemes = [
+  { id: 'rose', name: 'Rose Studio', description: 'ธีมปัจจุบัน · งาช้าง ชมพูหม่น เบอร์กันดี', colors: { background: '#f7f5f2', surface: '#fffefa', accent: '#ead4dc', primary: '#792746' } },
+  { id: 'sakura', name: 'Sakura Blush', description: 'ชมพูซากุระอ่อนและเบอร์รีนุ่ม', colors: { background: '#fbf6f6', surface: '#fffdfd', accent: '#ebc7d1', primary: '#8c3b59' } },
+  { id: 'lavender', name: 'Lavender Petal', description: 'ลาเวนเดอร์นวลและพลัม', colors: { background: '#f7f4f8', surface: '#fffdfd', accent: '#ddd2e7', primary: '#654f79' } },
+  { id: 'peach', name: 'Peach Blossom', description: 'พีชครีมและโรสบราวน์', colors: { background: '#fbf5f0', surface: '#fffdfa', accent: '#e9c9b8', primary: '#87515a' } },
+] as const
+
+export type SiteColorThemeId = typeof siteColorThemes[number]['id']
+
 export type SiteSettings = {
+  colorTheme?: SiteColorThemeId
   brandName: string
   tagline: string
   heroKicker: string
@@ -57,6 +67,7 @@ const toPriceBand = (price: PriceBand) => ({ min: price.min, max: price.max })
 export const createInitialSiteContent = (): SiteContent => ({
   schemaVersion: 1,
   settings: {
+    colorTheme: 'rose',
     brandName: '@kittenwearglasses',
     tagline: 'CREATOR & VIDEO STUDIO',
     heroKicker: 'COQUETTE VIDEO EDITING STUDIO',
