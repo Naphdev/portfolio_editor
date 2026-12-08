@@ -58,7 +58,6 @@ function HomePage() {
   return (
     <main className="home-page">
       <section className="home-hero">
-          <Sparkles className="hero-bow bow-left" aria-hidden="true"/><Sparkles className="hero-bow bow-right" aria-hidden="true"/>
         <div className="hero-content">
           <span className={`hero-notice queue-${content.settings.queueStatus}`}><i /> <BadgeCheck/> {queueLabel(content.settings.queueStatus)} · {content.settings.queueMessage}</span>
           <div className="hero-avatar" aria-hidden="true"><Scissors/></div>
