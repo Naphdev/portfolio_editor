@@ -174,12 +174,20 @@ export async function uploadPortfolioVideo(file: File, itemId: string): Promise<
   if (file.size > 100 * 1024 * 1024) throw new Error('คลิปต้องมีขนาดไม่เกิน 100 MB')
   const value = token()
   if (!value) throw new Error('กรุณาเข้าสู่ระบบเจ้าของก่อนอัปโหลดคลิป')
-  const response = await fetch(`${API_PREFIX}/admin/videos/presign`, { method: 'POST', headers: { Authorization: `Bearer ${value}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: file.name, mimeType: file.type, size: file.size, itemId }) })
-  const body = await response.json().catch(() => ({})) as { uploadUrl?: string; publicUrl?: string; error?: string }
-  if (!response.ok || !body.uploadUrl || !body.publicUrl) throw new Error(body.error || `เตรียมอัปโหลดไม่สำเร็จ (${response.status})`)
-  const upload = await fetch(body.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })
-  if (!upload.ok) throw new Error(`ส่งคลิปไปยัง R2 ไม่สำเร็จ (${upload.status}) · ตรวจ CORS ของ R2 bucket`)
-  return body.publicUrl
+  const safeItemId = itemId.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 100)
+  const response = await fetch(`${API_PREFIX}/admin/videos/gridfs-legacy`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${value}`,
+      'Content-Type': file.type,
+      'X-Item-Id': safeItemId,
+      'X-File-Name': encodeURIComponent(file.name).slice(0, 200),
+    },
+    body: file,
+  })
+  const body = await response.json().catch(() => ({})) as { path?: string; error?: string }
+  if (!response.ok || !body.path) throw new Error(body.error || `อัปโหลดไป MongoDB ไม่สำเร็จ (${response.status})`)
+  return body.path
 }
 
 export async function migratePortfolioVideoToR2(videoPath: string, itemId: string): Promise<string> {
