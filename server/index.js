@@ -55,7 +55,8 @@ function createR2PresignedPut(key, expiresSeconds = 600) {
 }
 
 app.disable('x-powered-by')
-app.use(express.json({ limit: '10mb' }))
+// Base64 adds about one third to uploaded image size; allow the advertised 8 MB files plus JSON overhead.
+app.use(express.json({ limit: '12mb' }))
 app.use((request, response, next) => {
   const origin = request.headers.origin
   if (origin && allowedOrigins.has(origin)) {
