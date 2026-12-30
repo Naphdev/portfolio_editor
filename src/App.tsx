@@ -237,6 +237,7 @@ function SiteAppShell() {
   const location = useLocation()
   useEffect(() => { setMenuOpen(false); setQueueExpanded(false) }, [location.pathname])
   const { content, isPreview, isLoading, error } = useSiteContent()
+  if (location.pathname.startsWith('/admin')) return <Routes><Route path="/admin/login" element={<AdminLoginPage/>}/><Route path="/admin/callback" element={<AdminCallbackPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<Navigate to="/admin" replace/>}/></Routes>
   if (isLoading) return <main className="admin-loading"><span className="spin"><Sparkles/></span> กำลังโหลดเนื้อหาเว็บไซต์...</main>
   if (!content) return <main className="admin-login-page"><section className="admin-login-card"><span className="eyebrow">DATABASE CONTENT</span><h1>ยังโหลดข้อมูลเว็บไซต์ไม่ได้</h1><p>{error || 'ยังไม่มีเนื้อหาที่เผยแพร่ในฐานข้อมูล กรุณาตรวจสอบ API และข้อมูลใน MongoDB'}</p><a className="button button-outline" href="/">ลองโหลดอีกครั้ง</a></section></main>
   return <SiteContentView content={content} isPreview={isPreview} error={error} location={location} menuOpen={menuOpen} setMenuOpen={setMenuOpen} queueExpanded={queueExpanded} setQueueExpanded={setQueueExpanded}/>
@@ -244,7 +245,6 @@ function SiteAppShell() {
 
 function SiteContentView({ content, isPreview, error, location, menuOpen, setMenuOpen, queueExpanded, setQueueExpanded }: { content: NonNullable<ReturnType<typeof useSiteContent>['content']>; isPreview: boolean; error: string; location: ReturnType<typeof useLocation>; menuOpen: boolean; setMenuOpen: (open: boolean) => void; queueExpanded: boolean; setQueueExpanded: (open: boolean) => void }) {
   if (isPreview && error) return <main className="admin-login-page"><section className="admin-login-card"><AdminStatus>{error}</AdminStatus><Link className="button button-primary" to="/admin/login">เข้าสู่ระบบเจ้าของ</Link></section></main>
-  if (location.pathname.startsWith('/admin')) return <Routes><Route path="/admin/login" element={<AdminLoginPage/>}/><Route path="/admin/callback" element={<AdminCallbackPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<Navigate to="/admin" replace/>}/></Routes>
   return (
     <div className="site-shell" data-color-theme={content.settings.colorTheme ?? 'rose'}>
       {isPreview && <div className="draft-preview-banner"><span><Eye/> PREVIEW · ลูกค้าจะยังไม่เห็นฉบับร่างนี้</span><Link to="/admin"><ArrowLeft/> กลับไปแก้ไข</Link></div>}
