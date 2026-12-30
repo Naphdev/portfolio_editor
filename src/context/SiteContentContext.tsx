@@ -18,6 +18,7 @@ const SiteContentContext = createContext<SiteContentState | null>(null)
 
 export function SiteContentProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
+  const isAdminPath = location.pathname.startsWith('/admin')
   const [isPreview, setIsPreview] = useState(() => new URLSearchParams(location.search).get('preview') === 'draft')
   const [content, setContent] = useState<SiteContent>(null as unknown as SiteContent)
   const [isLoading, setIsLoading] = useState(isPreview || isSupabaseConfigured || isApiConfigured())
@@ -38,17 +39,21 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     const interval = window.setInterval(() => void refresh(), 15000)
     document.addEventListener('visibilitychange', refresh)
     return () => { active = false; window.clearInterval(interval); document.removeEventListener('visibilitychange', refresh) }
-  }, [isPreview, location.pathname])
+  }, [isPreview, isAdminPath])
 
   useEffect(() => {
     if (location.pathname.startsWith('/admin')) setIsPreview(false)
     else if (new URLSearchParams(location.search).get('preview') === 'draft') setIsPreview(true)
-  }, [location.pathname, location.search])
+  }, [isAdminPath, location.search])
 
   useEffect(() => {
     let active = true
     const load = async () => {
       setError('')
+      if (isAdminPath) {
+        if (active) setIsLoading(false)
+        return
+      }
       if (isPreview) {
         if (isApiConfigured()) {
           if (!hasApiOwnerSession()) { if (active) { setError('กรุณาเข้าสู่ระบบเจ้าของก่อนดูตัวอย่าง'); setIsLoading(false) }; return }
@@ -112,10 +117,10 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       }
       if (active) setIsLoading(false)
     }
-    setIsLoading(isPreview || isSupabaseConfigured || isApiConfigured())
+    if (!content || isPreview) setIsLoading(isPreview || isSupabaseConfigured || isApiConfigured())
     void load()
     return () => { active = false }
-  }, [isPreview, location.pathname])
+  }, [isPreview, isAdminPath])
 
   const value = useMemo(() => ({ content, isPreview, isLoading, error }), [content, isPreview, isLoading, error])
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>
