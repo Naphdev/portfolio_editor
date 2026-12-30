@@ -35,7 +35,9 @@ export async function apiLogout(): Promise<void> {
   try { if (token()) await api<void>('/api/auth/logout', { method: 'POST' }, true) } finally { sessionStorage.removeItem(TOKEN_KEY) }
 }
 
-export function isApiConfigured() { return import.meta.env.DEV || Boolean(API_BASE) }
+// A production single-service deployment serves the API from the same origin.
+// An explicit VITE_API_BASE_URL remains available when the API is hosted elsewhere.
+export function isApiConfigured() { return import.meta.env.DEV || Boolean(API_BASE) || !isSupabaseConfigured }
 export function hasApiOwnerSession() { return isApiConfigured() && Boolean(token()) }
 
 const requireSupabase = () => {
