@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .brand { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--wine); }
 .brand-mark { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid var(--pink); border-radius: 50%; background: var(--pink-soft); font-size: 22px; }
 .brand-mark.has-image { overflow: hidden; padding: 0; background: var(--surface); }
-.brand-mark.has-image img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.brand-mark.has-image img { display: block; width: 100%; height: 100%; padding: 5px; border-radius: inherit; object-fit: contain; }
 .brand strong { display: block; font-family: 'DM Serif Display', Georgia, serif; font-size: 19px; font-style: italic; }
 .brand small { display: block; color: #886a72; font-size: 9px; letter-spacing: .13em; }
 .top-nav { display: flex; flex: 1; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
@@ -127,8 +127,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .hero-notice { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1px solid var(--pink); border-radius: 30px; background: #fff; color: var(--wine); font-size: 13px; font-weight: 600; box-shadow: 0 5px 14px rgb(95 35 59 / 7%); }
 .hero-notice i { width: 8px; height: 8px; border-radius: 50%; background: #6e9e55; }
 .hero-avatar { display: grid; width: 108px; height: 108px; place-items: center; margin-top: 22px; border: 5px solid #f4dce4; border-radius: 50%; background: linear-gradient(145deg, #f9e9ed, #dbeaf3); box-shadow: 0 8px 20px rgb(135 8 63 / 13%); font-size: 57px; }
-.hero-avatar.has-image { overflow: hidden; padding: 0; background: #fff; }
-.hero-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.hero-avatar.has-image { overflow: hidden; padding: 8px; background: radial-gradient(circle, #fff 58%, #f9edf1 100%); }
+.hero-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; }
 .hero-kicker { margin: 19px 0 0; color: #876d73; font-size: 13px; font-weight: 700; letter-spacing: .18em; }
 .hero-content h1 { margin: 3px 0 0; color: var(--wine); font-family: 'DM Serif Display', Georgia, serif; font-size: clamp(42px, 7vw, 78px); font-style: italic; font-weight: 400; letter-spacing: -.045em; line-height: 1.15; }
 .hero-description { margin: 10px 0 21px; color: #593c45; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.9; }
@@ -589,6 +589,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #c2467c; outline-offs
 .secondary-empty p { margin: 11px 15px; font-size: 13px; }
 .admin-image-preview { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px; border: 1px solid var(--pink); border-radius: 13px; background: var(--pink-soft); }
 .admin-image-preview img { width: 84px; height: 60px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
+.admin-image-preview.hero-image-preview { min-height: 100px; }
+.admin-image-preview.hero-image-preview img { width: 88px; height: 88px; border-radius: 50%; background: #fff; object-fit: contain; }
 .admin-image-preview span { overflow: hidden; color: #876f78; font-size: 10px; text-overflow: ellipsis; }
 .admin-upload-button { position: relative; display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px dashed #d99aae; border-radius: 13px; background: var(--pink-soft); color: var(--wine); cursor: pointer; font-size: 11px; font-weight: 700; }
 .admin-upload-button svg { width: 16px; height: 16px; }
