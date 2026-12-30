@@ -235,7 +235,11 @@ function SiteAppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [queueExpanded, setQueueExpanded] = useState(false)
   const location = useLocation()
-  useEffect(() => { setMenuOpen(false); setQueueExpanded(false) }, [location.pathname])
+  useEffect(() => {
+    setMenuOpen(false)
+    setQueueExpanded(false)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname])
   const { content, isPreview, isLoading, error } = useSiteContent()
   if (location.pathname.startsWith('/admin')) return <Routes><Route path="/admin/login" element={<AdminLoginPage/>}/><Route path="/admin/callback" element={<AdminCallbackPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<Navigate to="/admin" replace/>}/></Routes>
   if (isLoading) return <main className="admin-loading"><span className="spin"><Sparkles/></span> กำลังโหลดเนื้อหาเว็บไซต์...</main>
